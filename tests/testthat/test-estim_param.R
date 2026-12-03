@@ -215,9 +215,12 @@ test_that("Test estim_param gives the same results with a cropr_observation obs_
       crit_function = crit_ols,
       optim_options = list(nb_rep = 2, xtol_rel = 1e-2, ranseed = 1234),
       param_info = list(rB = list(lb = 0, ub = 1), h = list(lb = 0, ub = 1)),
-      obs_var = c("biomass", "yield"),
       forced_param_values = c(Bmax = 7),
-      situation = c("sit1_2000", "sit2_2003"),
+      step = list(list(
+        major_param = c("rB", "h"),
+        obs_var = c("biomass", "yield"),
+        situation = c("sit1_2000", "sit2_2003")
+      )),
       out_dir = tempdir()
     )
   }
