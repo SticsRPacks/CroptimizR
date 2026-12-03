@@ -188,6 +188,30 @@ test_that("estim_param 1 step OLS criterion", {
   )
 })
 
+# Test estim_param gives the same results with a cropr_observation obs_list
+test_that("estim_param same results with cropr_observation obs_list", {
+  run <- function(obs) {
+    estim_param(
+      obs_list = obs,
+      model_function = toymodel_wrapper,
+      model_options = model_options,
+      crit_function = crit_ols,
+      optim_options = list(nb_rep = 2, xtol_rel = 1e-2, ranseed = 1234),
+      param_info = list(rB = list(lb = 0, ub = 1), h = list(lb = 0, ub = 1)),
+      obs_var = c("biomass", "yield"),
+      forced_param_values = c(Bmax = 7),
+      situation = c("sit1_2000", "sit2_2003"),
+      out_dir = tempdir()
+    )
+  }
+  res_plain <- run(obs_synth)
+  res_cropr <- run(as_cropr_obs(obs_synth))
+
+  expect_equal(res_cropr$final_values, res_plain$final_values)
+  expect_equal(res_cropr$min_crit_value, res_plain$min_crit_value)
+  expect_equal(res_cropr$obs_situation_list, res_plain$obs_situation_list)
+})
+
 # Test 2 steps with param selection
 test_that("estim_param 2 steps crit_ols", {
   optim_options <- list(
