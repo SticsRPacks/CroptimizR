@@ -62,6 +62,11 @@ filter_obs <- function(obs_list, var = NULL, situation = NULL, dates = NULL,
     stop("Incorrect format for argument obs_list.")
   }
 
+  # obs_list may have a specific class (e.g. cropr_observation): keep it to
+  # restore it at the end, and work on a bare list (required by bind_rows)
+  obs_class <- class(obs_list)
+  obs_list <- unclass(obs_list)
+
   # Filter Situations
   ## check that sit_names are in obs_list
   if (!is.null(sit_names)) {
@@ -168,6 +173,8 @@ filter_obs <- function(obs_list, var = NULL, situation = NULL, dates = NULL,
       select(x, !"id" & dplyr::where(~ !all(is.na(.x))))
     }
   )
+
+  class(obs_list) <- obs_class
 
   return(obs_list)
 }
